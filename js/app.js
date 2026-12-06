@@ -294,12 +294,32 @@ function renderCatDropdown(query) {
         <span>${escapeHtml(cat)}</span>
       </button>`;
     }).join('');
-    dropdown.querySelectorAll('.cat-search-option').forEach(btn => {
+    dropdown.querySelectorAll('.cat-search-option').forEach((btn, i, all) => {
       btn.addEventListener('mousedown', (e) => {
         e.preventDefault();
         setCategoryValue(btn.dataset.cat);
         dropdown.classList.add('hidden');
         checkDuplicatesInline();
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setCategoryValue(btn.dataset.cat);
+          dropdown.classList.add('hidden');
+          checkDuplicatesInline();
+          const searchInput = document.getElementById('exp-cat-search');
+          if (searchInput) searchInput.focus();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (i + 1 < all.length) all[i + 1].focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (i > 0) all[i - 1].focus();
+          else { const s = document.getElementById('exp-cat-search'); if (s) s.focus(); }
+        } else if (e.key === 'Escape') {
+          dropdown.classList.add('hidden');
+          const s = document.getElementById('exp-cat-search'); if (s) s.focus();
+        }
       });
     });
   }
@@ -392,6 +412,7 @@ function handleAddAnother() {
     document.getElementById('exp-name').value = '';
     document.getElementById('exp-amount').value = '';
     document.getElementById('exp-note').value = '';
+    checkDuplicatesInline();
     document.getElementById('exp-amount').focus();
     refreshCurrentView();
   };
@@ -884,6 +905,16 @@ function setupEventListeners() {
       if (e.key === 'Escape' && catDropdown) {
         catDropdown.classList.add('hidden');
         expCatSearch.blur();
+        return;
+      }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && catDropdown && !catDropdown.classList.contains('hidden')) {
+        e.preventDefault();
+        const opts = [...catDropdown.querySelectorAll('.cat-search-option')];
+        if (!opts.length) return;
+        const focused = catDropdown.querySelector('.cat-search-option:focus');
+        let idx = focused ? opts.indexOf(focused) : -1;
+        idx = e.key === 'ArrowDown' ? Math.min(idx + 1, opts.length - 1) : Math.max(idx - 1, 0);
+        opts[idx].focus();
       }
     });
   }
@@ -1131,7 +1162,7 @@ function setupEventListeners() {
   // ── Modal overlay close on backdrop click ───────────────
   document.querySelectorAll('.modal-overlay').forEach(overlay => {
     overlay.addEventListener('click', e => {
-      if (e.target === overlay && overlay.id !== 'modal-expense') closeAllModals();
+      if (e.target === overlay && overlay.id !== 'modal-expense' && overlay.id !== 'modal-dup') closeAllModals();
     });
   });
 
