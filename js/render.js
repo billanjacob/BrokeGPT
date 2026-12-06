@@ -524,6 +524,7 @@ function buildExpenseTileHtml(e) {
       </div>
       <div class="expense-tile-body">
         <div class="expense-tile-name">${escapeHtml(e.name)}</div>
+        ${e.note ? `<div class="expense-tile-note">${escapeHtml(e.note)}</div>` : ''}
         <div class="expense-tile-meta">
           <span class="expense-cat-label">${escapeHtml(e.category)}</span>
           <span class="expense-tile-date">${formatDateShort(e.date)}</span>

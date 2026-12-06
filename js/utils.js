@@ -150,7 +150,7 @@ function guessCategory(name) {
   const lower = ' ' + name.toLowerCase() + ' ';
   for (const rule of NAME_CATEGORY_RULES) {
     for (const kw of rule.keywords) {
-      if (lower.includes(kw)) return rule.category;
+      if (lower.includes(kw.toLowerCase())) return rule.category;
     }
   }
   return null;
