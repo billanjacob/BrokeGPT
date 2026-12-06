@@ -519,18 +519,17 @@ function buildExpenseTileHtml(e) {
       <div class="expense-tile-header" style="background:${meta.color}18">
         <div class="expense-tile-icon" style="color:${meta.color}">
           <span class="material-symbols-rounded">${meta.icon}</span>
+          <span class="expense-tile-cat-name">${escapeHtml(e.category)}</span>
         </div>
-        <div class="expense-tile-amount${e.amount < 0 ? ' income' : ''}">${e.amount < 0 ? '+ ' : ''}${formatCurrency(e.amount)}</div>
+        <div class="expense-tile-amount-wrap">
+          <div class="expense-tile-amount${e.amount < 0 ? ' income' : ''}">${e.amount < 0 ? '+ ' : ''}${formatCurrency(e.amount)}</div>
+          ${e.mode ? `<span class="expense-mode-badge ${e.mode === 'Cash' ? 'cash' : e.mode === 'GPay' ? 'gpay' : ''}">${escapeHtml(e.mode)}</span>` : ''}
+        </div>
       </div>
       <div class="expense-tile-body">
         <div class="expense-tile-name">${escapeHtml(e.name)}</div>
         ${e.note ? `<div class="expense-tile-note">${escapeHtml(e.note)}</div>` : ''}
         <div class="expense-tile-meta">
-          <span class="expense-cat-label">${escapeHtml(e.category)}</span>
-          <span class="expense-tile-date">${formatDateShort(e.date)}</span>
-        </div>
-        <div class="expense-tile-footer">
-          <span>${e.mode ? `<span class="expense-mode-badge ${e.mode === 'Cash' ? 'cash' : e.mode === 'GPay' ? 'gpay' : ''}">${escapeHtml(e.mode)}</span>` : ''}${excludedTag}${paidTag}</span>
           <div class="expense-tile-actions">
             <button class="icon-btn" data-action="edit" data-id="${escapeHtml(e.id)}" aria-label="Edit ${escapeHtml(e.name)}">
               <span class="material-symbols-rounded">edit</span>
@@ -539,7 +538,9 @@ function buildExpenseTileHtml(e) {
               <span class="material-symbols-rounded">delete</span>
             </button>
           </div>
+          <span class="expense-tile-date">${formatDateShort(e.date)}</span>
         </div>
+        ${excludedTag || paidTag ? `<div class="expense-tile-footer"><span>${excludedTag}${paidTag}</span></div>` : ''}
       </div>
     </div>`;
 }

@@ -155,6 +155,9 @@ function updateMonthNav() {
   const el = document.getElementById('month-nav-label');
   if (el) el.textContent = label;
 
+  const picker = document.getElementById('month-picker-input');
+  if (picker) picker.value = currentMonthId;
+
   const nav = document.querySelector('.header-month-nav');
   if (nav) {
     const showNav = currentView === 'dashboard' || currentView === 'expenses';
@@ -277,11 +280,19 @@ function updateCatIcon(cat) {
   iconEl.style.color = meta?.color || '';
 }
 
+function setCatHighlight(dropdown, idx) {
+  const opts = [...dropdown.querySelectorAll('.cat-search-option')];
+  opts.forEach((o, i) => o.classList.toggle('highlighted', i === idx));
+  if (opts[idx]) opts[idx].scrollIntoView({ block: 'nearest' });
+}
+
 function renderCatDropdown(query) {
   const dropdown = document.getElementById('cat-search-dropdown');
   if (!dropdown) return;
   const sorted = [...appData.categories].sort((a, b) => a.localeCompare(b));
-  const filtered = query ? sorted.filter(c => c.toLowerCase().includes(query.toLowerCase())) : sorted;
+  const filtered = query ? sorted.filter(c => c.toLowerCase().startsWith(query.toLowerCase()))
+    .concat(sorted.filter(c => !c.toLowerCase().startsWith(query.toLowerCase()) && c.toLowerCase().includes(query.toLowerCase())))
+    : sorted;
   if (!filtered.length) {
     dropdown.innerHTML = '<div class="cat-search-no-results">No categories found</div>';
   } else {
@@ -311,17 +322,18 @@ function renderCatDropdown(query) {
           if (searchInput) searchInput.focus();
         } else if (e.key === 'ArrowDown') {
           e.preventDefault();
-          if (i + 1 < all.length) all[i + 1].focus();
+          if (i + 1 < all.length) { all[i + 1].focus(); setCatHighlight(dropdown, i + 1); }
         } else if (e.key === 'ArrowUp') {
           e.preventDefault();
-          if (i > 0) all[i - 1].focus();
-          else { const s = document.getElementById('exp-cat-search'); if (s) s.focus(); }
+          if (i > 0) { all[i - 1].focus(); setCatHighlight(dropdown, i - 1); }
+          else { const s = document.getElementById('exp-cat-search'); if (s) s.focus(); setCatHighlight(dropdown, 0); }
         } else if (e.key === 'Escape') {
           dropdown.classList.add('hidden');
           const s = document.getElementById('exp-cat-search'); if (s) s.focus();
         }
       });
     });
+    setCatHighlight(dropdown, 0);
   }
   dropdown.classList.remove('hidden');
 }
@@ -710,6 +722,24 @@ function setupEventListeners() {
     }
   });
 
+  // ── Month picker ─────────────────────────────────────────
+  const monthPickerBtn = document.getElementById('month-picker-btn');
+  const monthPickerInput = document.getElementById('month-picker-input');
+  if (monthPickerBtn && monthPickerInput) {
+    monthPickerBtn.addEventListener('click', () => {
+      try { monthPickerInput.showPicker(); } catch { monthPickerInput.click(); }
+    });
+    monthPickerInput.addEventListener('change', () => {
+      const val = monthPickerInput.value;
+      if (val && val !== currentMonthId) {
+        currentMonthId = val;
+        ensureMonth(currentMonthId);
+        updateSidebarMonthLabel();
+        refreshCurrentView();
+      }
+    });
+  }
+
   // ── Theme picker ─────────────────────────────────────────
   const sidebarThemeBtn = document.getElementById('sidebar-theme-btn');
   const sidebarThemePopup = document.getElementById('sidebar-theme-popup');
@@ -907,14 +937,26 @@ function setupEventListeners() {
         expCatSearch.blur();
         return;
       }
-      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && catDropdown && !catDropdown.classList.contains('hidden')) {
-        e.preventDefault();
+      if (catDropdown && !catDropdown.classList.contains('hidden')) {
         const opts = [...catDropdown.querySelectorAll('.cat-search-option')];
         if (!opts.length) return;
-        const focused = catDropdown.querySelector('.cat-search-option:focus');
-        let idx = focused ? opts.indexOf(focused) : -1;
-        idx = e.key === 'ArrowDown' ? Math.min(idx + 1, opts.length - 1) : Math.max(idx - 1, 0);
-        opts[idx].focus();
+        const hlIdx = opts.findIndex(o => o.classList.contains('highlighted'));
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          const next = Math.min((hlIdx < 0 ? 0 : hlIdx) + 1, opts.length - 1);
+          setCatHighlight(catDropdown, next);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (hlIdx > 0) setCatHighlight(catDropdown, hlIdx - 1);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const target = hlIdx >= 0 ? opts[hlIdx] : opts[0];
+          if (target) {
+            setCategoryValue(target.dataset.cat);
+            catDropdown.classList.add('hidden');
+            checkDuplicatesInline();
+          }
+        }
       }
     });
   }

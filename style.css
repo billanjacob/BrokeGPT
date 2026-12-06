@@ -836,6 +836,22 @@ body.sidebar-collapsed .main-content {
   color: var(--color-primary);
 }
 
+.month-picker-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.month-picker-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: none;
+}
+
 /* ── Views Container ──────────────────────────────────── */
 .views-container {
   flex: 1;
@@ -1245,7 +1261,7 @@ body.sidebar-collapsed .main-content {
 .expense-tile {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1261,11 +1277,33 @@ body.sidebar-collapsed .main-content {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding: var(--space-3);
+  padding: var(--space-2);
+}
+
+.expense-tile-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 
 .expense-tile-icon .material-symbols-rounded {
   font-size: 28px;
+}
+
+.expense-tile-cat-name {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.8;
+  line-height: 1;
+}
+
+.expense-tile-amount-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
 }
 
 .expense-tile-amount {
@@ -1883,7 +1921,8 @@ body.sidebar-collapsed .main-content {
 }
 
 .cat-search-option:hover,
-.cat-search-option:focus {
+.cat-search-option:focus,
+.cat-search-option.highlighted {
   background: var(--bg-hover, rgba(0, 0, 0, .05));
   outline: none;
 }
@@ -5670,10 +5709,10 @@ html[data-theme="charcoal"] .cat-filter-menu {
   box-shadow: 0 4px 20px rgba(5, 150, 105, 0.50);
 }
 
-/* GPay badge — green tinted */
+/* GPay badge — blue tinted */
 .expense-mode-badge.gpay {
-  background: rgba(5, 150, 105, 0.15);
-  color: #10B981;
+  background: rgba(96, 165, 250, 0.15);
+  color: #60A5FA;
 }
 
 /* Fuel dashboard glass */
