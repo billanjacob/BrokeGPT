@@ -553,6 +553,9 @@ function attachExpenseItemEvents(container) {
       if (action === 'delete') openDeleteExpenseModal(id);
     });
   });
+  container.querySelectorAll('.expense-item').forEach(item => {
+    item.addEventListener('click', () => item.classList.toggle('expanded'));
+  });
 }
 
 function renderCategoryChips() {

@@ -5194,6 +5194,10 @@ kbd {
     display: none;
   }
 
+  .expense-item.expanded .expense-note-label {
+    display: inline;
+  }
+
   .expense-right {
     flex-direction: column;
     align-items: flex-end;
