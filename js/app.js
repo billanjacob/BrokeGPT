@@ -4,8 +4,9 @@
 
 let _pendingExpenseSave = null;
 
-function findDuplicates(amount, category) {
-  const month = appData.months[currentMonthId];
+function findDuplicates(amount, category, targetMonthId) {
+  const monthId = targetMonthId || currentMonthId;
+  const month = appData.months[monthId];
   if (!month) return [];
   return (month.expenses || []).filter(e =>
     e.amount === amount && e.category === category
@@ -207,7 +208,9 @@ function openAddExpenseModal() {
   const dateInput = document.getElementById('exp-date');
   const today = getTodayStr();
   const todayMonth = today.slice(0, 7);
-  if (currentMonthId === todayMonth) {
+  if (currentView === 'search') {
+    dateInput.value = today;
+  } else if (currentMonthId === todayMonth) {
     dateInput.value = today;
   } else if (currentMonthId < todayMonth) {
     const [y, m] = currentMonthId.split('-').map(Number);
@@ -353,11 +356,14 @@ function handleExpenseFormSubmit(e) {
   if (isNaN(amount) || amount < 0) { showToast('Please enter a valid amount.', 'warning'); return; }
   if (!category) { showToast('Please select a category.', 'warning'); return; }
   if (!date) { showToast('Please select a date.', 'warning'); return; }
-  if (date.slice(0, 7) !== currentMonthId) {
+
+  const targetMonthId = currentView === 'search' ? date.slice(0, 7) : currentMonthId;
+  if (currentView !== 'search' && targetMonthId !== currentMonthId) {
     showToast(`Date must be within ${formatMonthName(currentMonthId)}.`, 'warning'); return;
   }
 
-  const month = appData.months[currentMonthId];
+  ensureMonth(targetMonthId);
+  const month = appData.months[targetMonthId];
   if (!month) { showToast('Month data not found.', 'error'); return; }
 
   if (editingExpenseId) {
@@ -370,7 +376,7 @@ function handleExpenseFormSubmit(e) {
     closeModal('modal-expense');
     refreshCurrentView();
   } else {
-    const dupes = findDuplicates(amount, category);
+    const dupes = findDuplicates(amount, category, targetMonthId);
     const doSave = () => {
       const newExp = {
         id: generateId('exp'),
@@ -378,7 +384,7 @@ function handleExpenseFormSubmit(e) {
         timestamp: Date.now(),
       };
       month.expenses.push(newExp);
-      syncInsertExpense(currentMonthId, newExp);
+      syncInsertExpense(targetMonthId, newExp);
       showToast('Expense added!', 'success');
       closeModal('modal-expense');
       refreshCurrentView();
@@ -405,11 +411,14 @@ function handleAddAnother() {
   if (isNaN(amount) || amount < 0) { showToast('Please enter a valid amount.', 'warning'); return; }
   if (!category) { showToast('Please select a category.', 'warning'); return; }
   if (!date) { showToast('Please select a date.', 'warning'); return; }
-  if (date.slice(0, 7) !== currentMonthId) {
+
+  const targetMonthId = currentView === 'search' ? date.slice(0, 7) : currentMonthId;
+  if (currentView !== 'search' && targetMonthId !== currentMonthId) {
     showToast(`Date must be within ${formatMonthName(currentMonthId)}.`, 'warning'); return;
   }
 
-  const month = appData.months[currentMonthId];
+  ensureMonth(targetMonthId);
+  const month = appData.months[targetMonthId];
   if (!month) { showToast('Month data not found.', 'error'); return; }
 
   const doSaveAnother = () => {
@@ -419,7 +428,7 @@ function handleAddAnother() {
       timestamp: Date.now(),
     };
     month.expenses.push(newExp);
-    syncInsertExpense(currentMonthId, newExp);
+    syncInsertExpense(targetMonthId, newExp);
     showToast('Expense added!', 'success');
     document.getElementById('exp-name').value = '';
     document.getElementById('exp-amount').value = '';
@@ -429,7 +438,7 @@ function handleAddAnother() {
     refreshCurrentView();
   };
 
-  const dupes = findDuplicates(amount, category);
+  const dupes = findDuplicates(amount, category, targetMonthId);
   if (dupes.length > 0) {
     openDupWarningModal(dupes, doSaveAnother);
   } else {
@@ -467,6 +476,46 @@ function handleDeleteConfirm() {
   deleteTarget = null;
   deleteContext = null;
   closeModal('modal-delete');
+}
+
+/* ============================================================
+   VIEW EXPENSE MODAL
+   ============================================================ */
+
+let viewExpenseId = null;
+
+function openViewExpenseModal(expenseId) {
+  const month = appData.months[currentMonthId];
+  if (!month) return;
+  const expense = (month.expenses || []).find(e => e.id === expenseId);
+  if (!expense) return;
+
+  viewExpenseId = expenseId;
+  const meta = getCatMeta(expense.category);
+
+  const iconHeader = document.getElementById('view-expense-icon-header');
+  const iconEl = document.getElementById('view-expense-icon');
+  if (iconHeader) iconHeader.style.background = `${meta.color}18`;
+  if (iconEl) { iconEl.textContent = meta.icon; iconEl.style.color = meta.color; iconEl.style.background = 'transparent'; }
+
+  document.getElementById('view-expense-modal-title').textContent = expense.name;
+
+  const rows = [
+    ['Amount', `${expense.amount < 0 ? '+ ' : ''}${formatCurrency(expense.amount)}`, true],
+    ['Category', expense.category],
+    ['Date', formatDate(expense.date)],
+    ['Mode', expense.mode || 'Cash'],
+  ];
+  if (expense.note) rows.push(['Note', expense.note]);
+  if (expense.paid === false) rows.push(['Status', 'Unpaid']);
+
+  document.getElementById('view-expense-details').innerHTML = rows.map(([label, value, raw]) => `
+    <div class="view-expense-row">
+      <span class="view-expense-label">${label}</span>
+      <span class="view-expense-value">${raw ? value : escapeHtml(String(value))}</span>
+    </div>`).join('');
+
+  openModal('modal-view-expense');
 }
 
 /* ============================================================
@@ -1027,6 +1076,15 @@ function setupEventListeners() {
   if (dupProceedBtn) dupProceedBtn.addEventListener('click', () => {
     closeModal('modal-dup');
     if (_pendingExpenseSave) { _pendingExpenseSave(); _pendingExpenseSave = null; }
+  });
+
+  // ── View expense modal ───────────────────────────────────
+  const viewExpenseCloseBtn = document.getElementById('view-expense-close-btn');
+  const viewExpenseEditBtn = document.getElementById('view-expense-edit-btn');
+  if (viewExpenseCloseBtn) viewExpenseCloseBtn.addEventListener('click', () => closeModal('modal-view-expense'));
+  if (viewExpenseEditBtn) viewExpenseEditBtn.addEventListener('click', () => {
+    closeModal('modal-view-expense');
+    if (viewExpenseId) openEditExpenseModal(viewExpenseId);
   });
 
   // ── Delete modal ────────────────────────────────────────

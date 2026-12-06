@@ -495,6 +495,9 @@ function buildExpenseItemHtml(e, compact) {
       <div class="expense-right">
         <div class="expense-amount${e.amount < 0 ? ' income' : ''}">${e.amount < 0 ? '+ ' : ''}${formatCurrency(e.amount)}</div>
         <div class="expense-actions">
+          <button class="icon-btn" data-action="view" data-id="${escapeHtml(e.id)}" aria-label="View expense ${escapeHtml(e.name)}">
+            <span class="material-symbols-rounded">visibility</span>
+          </button>
           <button class="icon-btn" data-action="edit" data-id="${escapeHtml(e.id)}" aria-label="Edit expense ${escapeHtml(e.name)}">
             <span class="material-symbols-rounded">edit</span>
           </button>
@@ -531,6 +534,9 @@ function buildExpenseTileHtml(e) {
         ${e.note ? `<div class="expense-tile-note">${escapeHtml(e.note)}</div>` : ''}
         <div class="expense-tile-meta">
           <div class="expense-tile-actions">
+            <button class="icon-btn" data-action="view" data-id="${escapeHtml(e.id)}" aria-label="View ${escapeHtml(e.name)}">
+              <span class="material-symbols-rounded">visibility</span>
+            </button>
             <button class="icon-btn" data-action="edit" data-id="${escapeHtml(e.id)}" aria-label="Edit ${escapeHtml(e.name)}">
               <span class="material-symbols-rounded">edit</span>
             </button>
@@ -551,6 +557,7 @@ function attachExpenseItemEvents(container) {
       e.stopPropagation();
       const action = btn.dataset.action;
       const id = btn.dataset.id;
+      if (action === 'view') openViewExpenseModal(id);
       if (action === 'edit') openEditExpenseModal(id);
       if (action === 'delete') openDeleteExpenseModal(id);
     });
@@ -1983,6 +1990,7 @@ function attachSearchViewExpenseEvents(container) {
           break;
         }
       }
+      if (action === 'view') openViewExpenseModal(id);
       if (action === 'edit') openEditExpenseModal(id);
       if (action === 'delete') openDeleteExpenseModal(id);
     });

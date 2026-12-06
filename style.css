@@ -1670,6 +1670,16 @@ body.sidebar-collapsed .main-content {
   outline-offset: 2px;
 }
 
+.icon-btn[data-action="view"]:hover {
+  background: var(--color-primary-10);
+  color: var(--color-primary);
+}
+
+.icon-btn[data-action="edit"]:hover {
+  background: var(--color-primary-10);
+  color: var(--color-primary);
+}
+
 .icon-btn.danger:hover {
   background: var(--color-danger-10);
   color: var(--color-danger);
@@ -2763,6 +2773,41 @@ body.sidebar-collapsed .main-content {
 .modal-icon-header.warning .modal-big-icon {
   background: var(--color-warning-10);
   color: var(--color-warning);
+}
+
+.view-expense-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 12px 0 4px;
+}
+
+.view-expense-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--color-border);
+  gap: 12px;
+}
+
+.view-expense-row:last-child {
+  border-bottom: none;
+}
+
+.view-expense-label {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.view-expense-value {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  font-weight: 500;
+  text-align: right;
+  word-break: break-word;
 }
 
 .exp-dup-inline {
