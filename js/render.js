@@ -1382,9 +1382,11 @@ function renderHistory() {
    ============================================================ */
 
 function renderSettings() {
-  // Dark mode toggle
-  const darkToggle = document.getElementById('settings-dark-toggle');
-  if (darkToggle) darkToggle.checked = appData.settings.darkMode;
+  // Theme buttons active state
+  const currentTheme = appData.settings.theme || 'light';
+  document.querySelectorAll('.settings-theme-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.theme === currentTheme);
+  });
 
   // Currency
   const curSel = document.getElementById('settings-currency');

@@ -48,7 +48,7 @@ async function loadData() {
 
     const raw = settingsRes.data;
     const settings = raw ? {
-      darkMode: raw.dark_mode ?? false,
+      theme: localStorage.getItem('bgpt_theme') || (raw.dark_mode ? 'dark' : 'light'),
       currency: raw.currency ?? '₹',
       defaultSalary: raw.default_salary ?? 0,
       budgetAllocations: raw.budget_allocations ?? null,
@@ -92,7 +92,7 @@ function syncSettings() {
   if (!cloudAvailable) return;
   db.from('bgpt_settings').upsert({
     id: 1,
-    dark_mode: appData.settings.darkMode,
+    dark_mode: appData.settings.theme === 'dark',
     currency: appData.settings.currency,
     default_salary: appData.settings.defaultSalary,
     budget_allocations: appData.settings.budgetAllocations,

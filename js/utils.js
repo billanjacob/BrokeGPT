@@ -202,20 +202,22 @@ function removeToast(toast) {
 }
 
 /* ============================================================
-   DARK MODE
+   THEME
    ============================================================ */
 
-function applyTheme(dark) {
-  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-  const icon = document.getElementById('dark-mode-icon');
-  if (icon) icon.textContent = dark ? 'light_mode' : 'dark_mode';
-  const settingsToggle = document.getElementById('settings-dark-toggle');
-  if (settingsToggle) settingsToggle.checked = dark;
+function applyTheme(theme) {
+  const t = theme || 'light';
+  document.documentElement.setAttribute('data-theme', t);
+
+  document.querySelectorAll('.sidebar-theme-option, .settings-theme-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.theme === t);
+  });
 }
 
-function toggleDarkMode() {
-  appData.settings.darkMode = !appData.settings.darkMode;
-  applyTheme(appData.settings.darkMode);
+function setTheme(theme) {
+  appData.settings.theme = theme;
+  localStorage.setItem('bgpt_theme', theme);
+  applyTheme(theme);
   syncSettings();
 }
 

@@ -102,7 +102,7 @@ const DEFAULT_DATA = {
   version: APP_VERSION,
   createdAt: new Date().toISOString(),
   settings: {
-    darkMode: false,
+    theme: 'light',
     currency: '₹',
     defaultSalary: 0,
     budgetAllocations: null,

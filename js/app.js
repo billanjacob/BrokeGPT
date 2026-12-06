@@ -489,7 +489,7 @@ function importBackup(file) {
       // Write settings
       await db.from('bgpt_settings').upsert({
         id: 1,
-        dark_mode: imported.settings.darkMode,
+        dark_mode: imported.settings.theme === 'dark',
         currency: imported.settings.currency,
         default_salary: imported.settings.defaultSalary,
         budget_allocations: imported.settings.budgetAllocations,
@@ -514,7 +514,7 @@ function importBackup(file) {
       appData = imported;
       currentMonthId = getCurrentMonthId();
       analyticsMonthId = currentMonthId;
-      applyTheme(appData.settings.darkMode);
+      applyTheme(appData.settings.theme);
       updateCurrencyPrefixes();
       updateSidebarMonthLabel();
       showToast('Backup imported successfully!', 'success');
@@ -610,7 +610,9 @@ function setupKeyboardShortcuts() {
       }
       if (e.key === 'd' || e.key === 'D') {
         e.preventDefault();
-        toggleDarkMode();
+        const themes = ['light', 'dark', 'sage', 'burgundy', 'dustypurple', 'charcoal'];
+        const next = themes[(themes.indexOf(appData.settings.theme || 'light') + 1) % themes.length];
+        setTheme(next);
       }
     }
   });
@@ -687,15 +689,25 @@ function setupEventListeners() {
     }
   });
 
-  // ── Dark mode ───────────────────────────────────────────
-  const dmToggle = document.getElementById('toggle-dark-mode');
-  if (dmToggle) dmToggle.addEventListener('click', toggleDarkMode);
+  // ── Theme picker ─────────────────────────────────────────
+  const sidebarThemeBtn = document.getElementById('sidebar-theme-btn');
+  const sidebarThemePopup = document.getElementById('sidebar-theme-popup');
+  if (sidebarThemeBtn && sidebarThemePopup) {
+    sidebarThemeBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      sidebarThemePopup.hidden = !sidebarThemePopup.hidden;
+    });
+    sidebarThemePopup.querySelectorAll('.sidebar-theme-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        setTheme(opt.dataset.theme);
+        sidebarThemePopup.hidden = true;
+      });
+    });
+    document.addEventListener('click', () => { sidebarThemePopup.hidden = true; });
+  }
 
-  const settingsDmToggle = document.getElementById('settings-dark-toggle');
-  if (settingsDmToggle) settingsDmToggle.addEventListener('change', () => {
-    appData.settings.darkMode = settingsDmToggle.checked;
-    applyTheme(appData.settings.darkMode);
-    syncSettings();
+  document.querySelectorAll('.settings-theme-btn').forEach(btn => {
+    btn.addEventListener('click', () => setTheme(btn.dataset.theme));
   });
 
   // ── FAB ─────────────────────────────────────────────────
@@ -1156,7 +1168,7 @@ async function init() {
   ensureMonth(currentMonthId);
 
   // Apply saved theme early so the UI doesn't flash light mode
-  applyTheme(appData.settings.darkMode);
+  applyTheme(appData.settings.theme);
 
   // Hide loading screen with a fade
   const loadingEl = document.getElementById('loading-screen');
