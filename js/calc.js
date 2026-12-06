@@ -144,7 +144,8 @@ function filterExpenses(expenses, filter, from, to, catFilter, search) {
       const nameMatch = e.name.toLowerCase().includes(q);
       const catMatch = e.category.toLowerCase().includes(q);
       const amtMatch = String(e.amount).includes(q);
-      if (!nameMatch && !catMatch && !amtMatch) return false;
+      const noteMatch = (e.note || '').toLowerCase().includes(q);
+      if (!nameMatch && !catMatch && !amtMatch && !noteMatch) return false;
     }
     return true;
   });

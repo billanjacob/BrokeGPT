@@ -229,6 +229,7 @@ function openModal(id) {
   const overlay = document.getElementById(id);
   if (!overlay) return;
   overlay.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
   requestAnimationFrame(() => {
     const focusable = overlay.querySelector('input, select, textarea, button:not(.modal-close-btn)');
     if (focusable) focusable.focus();
@@ -238,10 +239,13 @@ function openModal(id) {
 function closeModal(id) {
   const overlay = document.getElementById(id);
   if (overlay) overlay.style.display = 'none';
+  const anyOpen = Array.from(document.querySelectorAll('.modal-overlay')).some(m => m.style.display === 'flex');
+  if (!anyOpen) document.body.style.overflow = '';
 }
 
 function closeAllModals() {
   document.querySelectorAll('.modal-overlay').forEach(m => { m.style.display = 'none'; });
+  document.body.style.overflow = '';
 }
 
 /* ============================================================

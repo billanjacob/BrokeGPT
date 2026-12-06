@@ -1821,7 +1821,8 @@ function renderSearchView() {
     expenses = expenses.filter(e =>
       e.name.toLowerCase().includes(q) ||
       e.category.toLowerCase().includes(q) ||
-      String(e.amount).includes(q)
+      String(e.amount).includes(q) ||
+      (e.note || '').toLowerCase().includes(q)
     );
   }
 

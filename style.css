@@ -36,9 +36,9 @@
   --text-3: #888888;
   --text-invert: #FFFFFF;
 
-  /* Borders — frosted */
-  --border: rgba(255, 255, 255, 0.70);
-  --border-2: rgba(255, 255, 255, 0.90);
+  /* Borders — neutral for light theme */
+  --border: rgba(0, 0, 0, 0.10);
+  --border-2: rgba(0, 0, 0, 0.14);
 
   /* Sidebar — light frosted glass */
   --sidebar-bg: rgba(255, 255, 255, 0.90);
@@ -1512,7 +1512,7 @@ body.sidebar-collapsed .main-content {
 .expense-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-2);
   touch-action: pan-y;
 }
 
@@ -2756,6 +2756,8 @@ body.sidebar-collapsed .main-content {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  max-height: 120px;
+  overflow-y: auto;
 }
 
 .exp-dup-inline-item {
@@ -2785,6 +2787,8 @@ body.sidebar-collapsed .main-content {
   flex-direction: column;
   gap: 6px;
   margin: var(--space-3) 0 var(--space-4);
+  max-height: 160px;
+  overflow-y: auto;
 }
 
 .dup-item {
@@ -5191,6 +5195,12 @@ kbd {
     grid-template-columns: 1fr;
   }
 
+  .setting-row:has(.settings-theme-options) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
   .expense-item {
     gap: var(--space-2);
     padding: var(--space-2) var(--space-3);
@@ -5596,7 +5606,7 @@ html[data-theme="charcoal"] .loading-screen { background: #060608; }
 }
 
 .modal {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(245, 245, 247, 0.92);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
 }
