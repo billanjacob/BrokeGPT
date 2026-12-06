@@ -23,7 +23,7 @@ function checkDuplicatesInline() {
   const category = document.getElementById('exp-category').value;
   const date     = document.getElementById('exp-date').value;
 
-  if (!name || isNaN(amount) || amount <= 0 || !category || !date) {
+  if (!name || isNaN(amount) || amount < 0 || !category || !date) {
     inlineWarn.style.display = 'none';
     return;
   }
@@ -318,7 +318,7 @@ function handleExpenseFormSubmit(e) {
   const paid = document.getElementById('exp-paid')?.checked ?? false;
 
   if (!name) { showToast('Please enter a name.', 'warning'); return; }
-  if (isNaN(amount) || amount === 0) { showToast('Please enter a valid amount.', 'warning'); return; }
+  if (isNaN(amount) || amount < 0) { showToast('Please enter a valid amount.', 'warning'); return; }
   if (!category) { showToast('Please select a category.', 'warning'); return; }
   if (!date) { showToast('Please select a date.', 'warning'); return; }
   if (date.slice(0, 7) !== currentMonthId) {
@@ -370,7 +370,7 @@ function handleAddAnother() {
   const paid = document.getElementById('exp-paid')?.checked ?? false;
 
   if (!name) { showToast('Please enter a name.', 'warning'); return; }
-  if (isNaN(amount) || amount === 0) { showToast('Please enter a valid amount.', 'warning'); return; }
+  if (isNaN(amount) || amount < 0) { showToast('Please enter a valid amount.', 'warning'); return; }
   if (!category) { showToast('Please select a category.', 'warning'); return; }
   if (!date) { showToast('Please select a date.', 'warning'); return; }
   if (date.slice(0, 7) !== currentMonthId) {
