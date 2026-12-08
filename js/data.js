@@ -35,13 +35,28 @@ async function attemptLogin(userid, password) {
    DATA LAYER
    ============================================================ */
 
+async function fetchAllExpenses() {
+  const all = [];
+  let from = 0;
+  const PAGE = 1000;
+  while (true) {
+    const { data, error } = await db.from('bgpt_expenses').select('*').range(from, from + PAGE - 1);
+    if (error) return { data: all, error };
+    if (!data || data.length === 0) break;
+    all.push(...data);
+    if (data.length < PAGE) break;
+    from += PAGE;
+  }
+  return { data: all, error: null };
+}
+
 async function loadData() {
   try {
     const [settingsRes, monthsRes, expensesRes] = await Promise.race([
       Promise.all([
         db.from('bgpt_settings').select('*').eq('id', 1).single(),
         db.from('bgpt_months').select('*'),
-        db.from('bgpt_expenses').select('*'),
+        fetchAllExpenses(),
       ]),
       new Promise((_, reject) => setTimeout(() => reject(new Error('Supabase timeout')), 6000)),
     ]);
@@ -88,8 +103,12 @@ async function loadData() {
 
 /* ── Targeted sync helpers (fire-and-forget) ─────────────────────────────── */
 
+function _onSyncError() {
+  showToast('Cloud is offline. Data not saved — refresh when back online.', 'error', 6000);
+}
+
 function syncSettings() {
-  if (!cloudAvailable) return;
+  if (!cloudAvailable) { _onSyncError(); return; }
   db.from('bgpt_settings').upsert({
     id: 1,
     dark_mode: appData.settings.theme === 'dark',
@@ -99,8 +118,8 @@ function syncSettings() {
     categories: appData.categories,
     custom_category_meta: appData.settings.customCategoryMeta || {},
   }).then(({ error }) => {
-    if (error) showToast('Cloud sync error. Changes may not be saved.', 'error');
-  });
+    if (error) _onSyncError();
+  }).catch(_onSyncError);
 }
 
 function syncMonth(monthId) {
@@ -110,38 +129,38 @@ function syncMonth(monthId) {
   db.from('bgpt_months').upsert({
     id: monthId, salary: m.salary, salary_set: m.salarySet,
   }).then(({ error }) => {
-    if (error) showToast('Cloud sync error. Changes may not be saved.', 'error');
-  });
+    if (error) _onSyncError();
+  }).catch(_onSyncError);
 }
 
 function syncInsertExpense(monthId, expense) {
-  if (!cloudAvailable) return;
+  if (!cloudAvailable) { _onSyncError(); return; }
   db.from('bgpt_expenses').insert({
     id: expense.id, month_id: monthId, name: expense.name,
     amount: expense.amount, category: expense.category, date: expense.date,
     note: expense.note || '', mode: expense.mode || 'Cash', timestamp: expense.timestamp,
     paid: expense.paid ?? false,
   }).then(({ error }) => {
-    if (error) showToast('Cloud sync error. Changes may not be saved.', 'error');
-  });
+    if (error) _onSyncError();
+  }).catch(_onSyncError);
 }
 
 function syncUpdateExpense(expense) {
-  if (!cloudAvailable) return;
+  if (!cloudAvailable) { _onSyncError(); return; }
   db.from('bgpt_expenses').update({
     name: expense.name, amount: expense.amount, category: expense.category,
     date: expense.date, note: expense.note || '', mode: expense.mode || 'Cash',
     paid: expense.paid ?? false,
   }).eq('id', expense.id).then(({ error }) => {
-    if (error) showToast('Cloud sync error. Changes may not be saved.', 'error');
-  });
+    if (error) _onSyncError();
+  }).catch(_onSyncError);
 }
 
 function syncDeleteExpense(expenseId) {
-  if (!cloudAvailable) return;
+  if (!cloudAvailable) { _onSyncError(); return; }
   db.from('bgpt_expenses').delete().eq('id', expenseId).then(({ error }) => {
-    if (error) showToast('Cloud sync error. Changes may not be saved.', 'error');
-  });
+    if (error) _onSyncError();
+  }).catch(_onSyncError);
 }
 
 /* ============================================================

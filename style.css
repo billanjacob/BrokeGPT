@@ -768,6 +768,27 @@ canvas {
   color: var(--sidebar-text);
 }
 
+.cloud-offline-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-6);
+  background: #7f1d1d;
+  color: #fecaca;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.cloud-offline-banner .material-symbols-rounded {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .cloud-offline-banner {
+  background: #450a0a;
+  color: #fca5a5;
+}
+
 .app-header .month-nav-title {
   color: var(--sidebar-text-hover);
 }
@@ -792,13 +813,68 @@ canvas {
   flex-shrink: 0;
 }
 
-/* Desktop sidebar collapse */
+/* Desktop sidebar collapse — icon-only strip */
 body.sidebar-collapsed .sidebar {
-  transform: translateX(-100%);
+  width: 64px;
+  overflow: visible;
 }
 
 body.sidebar-collapsed .main-content {
-  margin-left: 0;
+  margin-left: 64px;
+}
+
+body.sidebar-collapsed .sidebar-header {
+  justify-content: center;
+  padding: var(--space-5) 0;
+}
+
+body.sidebar-collapsed .brand-text {
+  display: none;
+}
+
+body.sidebar-collapsed .sidebar-nav {
+  align-items: center;
+  padding: var(--space-3) var(--space-2);
+}
+
+body.sidebar-collapsed .nav-item {
+  justify-content: center;
+  padding: 10px;
+  width: 44px;
+}
+
+body.sidebar-collapsed .nav-label {
+  display: none;
+}
+
+body.sidebar-collapsed .sidebar-footer {
+  align-items: center;
+  padding: var(--space-4) var(--space-2);
+}
+
+body.sidebar-collapsed .month-chip {
+  justify-content: center;
+  padding: var(--space-2);
+  min-width: 0;
+  width: 44px;
+}
+
+body.sidebar-collapsed .month-chip > span:not(.material-symbols-rounded) {
+  display: none;
+}
+
+body.sidebar-collapsed .sidebar-theme-row {
+  justify-content: center;
+  padding: 10px;
+  width: 44px;
+}
+
+body.sidebar-collapsed .sidebar-theme-label {
+  display: none;
+}
+
+.header-collapsed-brand {
+  display: none;
 }
 
 
@@ -1499,7 +1575,8 @@ body.sidebar-collapsed .main-content {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 200px;
+  flex: 1;
+  min-width: 0;
 }
 
 .fixed-badge {
@@ -1870,6 +1947,54 @@ body.sidebar-collapsed .main-content {
 
 .date-input {
   cursor: pointer;
+}
+
+/* ── Custom date display ──────────────────────────────── */
+.date-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  background: var(--input-bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 12px;
+  height: 42px;
+  transition: border-color 0.15s;
+}
+
+.date-input-wrap:focus-within {
+  border-color: var(--primary);
+  outline: none;
+}
+
+.date-cal-icon {
+  font-size: 18px;
+  color: var(--text-muted);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.date-display-text {
+  flex: 1;
+  font-size: 14px;
+  color: var(--text);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.date-display-text.placeholder {
+  color: var(--text-muted);
+}
+
+.date-hidden-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: none;
 }
 
 /* ── Category searchable dropdown ──────────────────────── */

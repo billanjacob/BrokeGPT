@@ -82,39 +82,39 @@
     </div>
 
     <nav class="sidebar-nav" role="navigation" aria-label="App sections">
-      <a href="#" class="nav-item active" data-view="dashboard" aria-current="page" role="button">
+      <a href="#" class="nav-item active" data-view="dashboard" aria-current="page" role="button" title="Dashboard">
         <span class="material-symbols-rounded nav-icon" aria-hidden="true">dashboard</span>
         <span class="nav-label">Dashboard</span>
       </a>
-      <a href="#" class="nav-item" data-view="expenses" role="button">
+      <a href="#" class="nav-item" data-view="expenses" role="button" title="Expenses">
         <span class="material-symbols-rounded nav-icon" aria-hidden="true">receipt_long</span>
         <span class="nav-label">Expenses</span>
       </a>
-      <a href="#" class="nav-item" data-view="search" role="button">
+      <a href="#" class="nav-item" data-view="search" role="button" title="Where Did It Go?">
         <span class="material-symbols-rounded nav-icon" aria-hidden="true">manage_search</span>
         <span class="nav-label">Where Did It Go?</span>
       </a>
-      <a href="#" class="nav-item" data-view="analytics" role="button">
+      <a href="#" class="nav-item" data-view="analytics" role="button" title="Analytics">
         <span class="material-symbols-rounded nav-icon" aria-hidden="true">bar_chart</span>
         <span class="nav-label">Analytics</span>
       </a>
-      <a href="#" class="nav-item" data-view="trends" role="button">
+      <a href="#" class="nav-item" data-view="trends" role="button" title="Trends">
         <span class="material-symbols-rounded nav-icon" aria-hidden="true">insights</span>
         <span class="nav-label">Trends</span>
       </a>
-      <a href="#" class="nav-item" data-view="budget" role="button">
+      <a href="#" class="nav-item" data-view="budget" role="button" title="Budget">
         <span class="material-symbols-rounded nav-icon" aria-hidden="true">donut_large</span>
         <span class="nav-label">Budget</span>
       </a>
-      <a href="#" class="nav-item" data-view="history" role="button">
+      <a href="#" class="nav-item" data-view="history" role="button" title="History">
         <span class="material-symbols-rounded nav-icon" aria-hidden="true">history</span>
         <span class="nav-label">History</span>
       </a>
-      <a href="#" class="nav-item" data-view="fuel" role="button">
+      <a href="#" class="nav-item" data-view="fuel" role="button" title="Fuel">
         <span class="material-symbols-rounded nav-icon" aria-hidden="true">local_gas_station</span>
         <span class="nav-label">Fuel</span>
       </a>
-      <a href="#" class="nav-item" data-view="settings" role="button">
+      <a href="#" class="nav-item" data-view="settings" role="button" title="Settings">
         <span class="material-symbols-rounded nav-icon" aria-hidden="true">settings</span>
         <span class="nav-label">Settings</span>
       </a>
@@ -202,6 +202,12 @@
       </div>
 
     </header>
+
+    <!-- Cloud offline banner — shown by JS when Supabase is unreachable -->
+    <div id="cloud-offline-banner" class="cloud-offline-banner" role="alert" style="display:none">
+      <span class="material-symbols-rounded">cloud_off</span>
+      Cloud is offline. Data entered now will <strong>not be saved</strong> after refresh.
+    </div>
 
     <!-- ---- Views Container ---- -->
     <div class="views-container">
@@ -981,7 +987,7 @@
               of Claude AI. Powered by Supabase and chronic financial anxiety. No frameworks were harmed in the making
               of this app, but several savings goals were.</p>
             <div class="about-version">Version 1.0.0 · MIT License</div>
-            <div class="about-version" id="about-last-update">Last Updated: 2026-12-08 · U148</div>
+            <div class="about-version" id="about-last-update">Last Updated: 2026-12-09 · U156</div>
           </div>
 
         </div>
@@ -1184,7 +1190,11 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="exp-date">Date <span class="req" aria-hidden="true">*</span></label>
-            <input type="date" id="exp-date" class="text-input" required />
+            <div class="date-input-wrap">
+              <span class="material-symbols-rounded date-cal-icon" aria-hidden="true">calendar_today</span>
+              <span class="date-display-text" id="exp-date-display">Select date</span>
+              <input type="date" id="exp-date" class="date-hidden-input" required aria-label="Date" />
+            </div>
           </div>
         </div>
         <div class="form-group">

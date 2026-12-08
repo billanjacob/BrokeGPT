@@ -1,4 +1,20 @@
 /* ============================================================
+   DATE DISPLAY HELPER
+   ============================================================ */
+
+function updateExpDateDisplay(value) {
+  const display = document.getElementById('exp-date-display');
+  if (!display) return;
+  if (value) {
+    display.textContent = formatDate(value);
+    display.classList.remove('placeholder');
+  } else {
+    display.textContent = 'Select date';
+    display.classList.add('placeholder');
+  }
+}
+
+/* ============================================================
    DUPLICATE EXPENSE DETECTION
    ============================================================ */
 
@@ -247,6 +263,7 @@ function openAddExpenseModal() {
   } else {
     dateInput.value = `${currentMonthId}-01`;
   }
+  updateExpDateDisplay(dateInput.value);
   document.getElementById('exp-amount-prefix').textContent = appData.settings.currency || '₹';
   document.getElementById('expense-add-another-btn').style.display = 'inline-flex';
   const dupInline = document.getElementById('exp-dup-inline');
@@ -275,6 +292,7 @@ function openEditExpenseModal(expenseId) {
   document.getElementById('exp-amount').value = formatAmountInput(String(expense.amount));
   setCategoryValue(expense.category);
   document.getElementById('exp-date').value = expense.date;
+  updateExpDateDisplay(expense.date);
   document.getElementById('exp-note').value = expense.note || '';
   document.getElementById('exp-amount-prefix').textContent = appData.settings.currency || '₹';
   setModeToggle(expense.mode || 'Cash');
@@ -1042,7 +1060,19 @@ function setupEventListeners() {
   }
 
   const expDateInput = document.getElementById('exp-date');
-  if (expDateInput) expDateInput.addEventListener('change', checkDuplicatesInline);
+  if (expDateInput) {
+    expDateInput.addEventListener('change', () => {
+      updateExpDateDisplay(expDateInput.value);
+      checkDuplicatesInline();
+    });
+  }
+
+  const dateWrap = document.querySelector('.date-input-wrap');
+  if (dateWrap && expDateInput) {
+    dateWrap.addEventListener('click', () => {
+      try { expDateInput.showPicker(); } catch (e) { expDateInput.click(); }
+    });
+  }
 
   document.querySelectorAll('.mode-btn').forEach(btn => {
     btn.addEventListener('click', () => setModeToggle(btn.dataset.mode));
@@ -1356,6 +1386,10 @@ async function init() {
   // Show logged-in user in settings
   const useridDisplay = document.getElementById('settings-userid-display');
   if (useridDisplay) useridDisplay.textContent = getLoggedInUser() || '—';
+
+  // Show offline banner if Supabase was unreachable on load
+  const offlineBanner = document.getElementById('cloud-offline-banner');
+  if (offlineBanner) offlineBanner.style.display = cloudAvailable ? 'none' : 'flex';
 
   // Render initial view
   navigateTo('dashboard');
