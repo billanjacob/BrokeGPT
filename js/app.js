@@ -13,6 +13,34 @@ function findDuplicates(amount, category, targetMonthId) {
   );
 }
 
+function checkAmountHint() {
+  const hint = document.getElementById('exp-amount-hint');
+  if (!hint) return;
+  if (editingExpenseId) { hint.style.display = 'none'; return; }
+
+  const amount = parseAmountInput(document.getElementById('exp-amount').value);
+  if (isNaN(amount) || amount <= 0) { hint.style.display = 'none'; return; }
+
+  const date = document.getElementById('exp-date').value;
+  const monthId = date ? date.slice(0, 7) : currentMonthId;
+  const month = appData.months[monthId];
+  if (!month) { hint.style.display = 'none'; return; }
+
+  const matches = (month.expenses || []).filter(e => e.amount === amount);
+  if (matches.length === 0) { hint.style.display = 'none'; return; }
+
+  const list = document.getElementById('exp-amount-hint-list');
+  if (list) {
+    list.innerHTML = matches.map(e =>
+      `<div class="exp-amount-hint-item">
+        <span class="exp-amount-hint-name">${escapeHtml(e.name)}</span>
+        <span class="exp-amount-hint-meta">${formatDateShort(e.date)} &middot; ${escapeHtml(e.category)}</span>
+      </div>`
+    ).join('');
+  }
+  hint.style.display = 'block';
+}
+
 function checkDuplicatesInline() {
   const inlineWarn = document.getElementById('exp-dup-inline');
   if (!inlineWarn) return;
@@ -223,6 +251,8 @@ function openAddExpenseModal() {
   document.getElementById('expense-add-another-btn').style.display = 'inline-flex';
   const dupInline = document.getElementById('exp-dup-inline');
   if (dupInline) dupInline.style.display = 'none';
+  const amountHint = document.getElementById('exp-amount-hint');
+  if (amountHint) amountHint.style.display = 'none';
   const paidToggle = document.getElementById('exp-paid');
   if (paidToggle) { paidToggle.checked = true; updatePaidLabel(); }
 
@@ -941,6 +971,7 @@ function setupEventListeners() {
 
   const expNameInput = document.getElementById('exp-name');
   if (expNameInput) {
+    expNameInput.addEventListener('focus', checkAmountHint);
     expNameInput.addEventListener('input', () => {
       const guess = guessCategory(expNameInput.value);
       if (guess && appData.categories.includes(guess)) {

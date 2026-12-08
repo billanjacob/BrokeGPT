@@ -2866,6 +2866,62 @@ body.sidebar-collapsed .main-content {
   flex-shrink: 0;
 }
 
+.exp-amount-hint {
+  background: rgba(251, 191, 36, 0.13);
+  border: 1px solid #FBBF24;
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.exp-amount-hint-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.exp-amount-hint-icon {
+  font-size: 15px;
+  color: #D97706;
+}
+
+.exp-amount-hint-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: #D97706;
+}
+
+.exp-amount-hint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.exp-amount-hint-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-xs);
+}
+
+.exp-amount-hint-name {
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exp-amount-hint-meta {
+  color: var(--text-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .dup-list {
   display: flex;
   flex-direction: column;
