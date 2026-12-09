@@ -987,7 +987,7 @@
               of Claude AI. Powered by Supabase and chronic financial anxiety. No frameworks were harmed in the making
               of this app, but several savings goals were.</p>
             <div class="about-version">Version 1.0.0 · MIT License</div>
-            <div class="about-version" id="about-last-update">Last Updated: 2026-12-09 · U156</div>
+            <div class="about-version" id="about-last-update">Last Updated: 2026-12-09 · U161</div>
           </div>
 
         </div>
@@ -1040,9 +1040,9 @@
 
         <!-- Custom Date Range -->
         <div class="custom-range-bar" id="wdig-range-bar" style="display:none">
-          <input type="date" id="wdig-date-from" class="date-input" aria-label="From date" />
+          <input type="month" id="wdig-date-from" class="date-input" aria-label="From month" />
           <span class="range-sep">to</span>
-          <input type="date" id="wdig-date-to" class="date-input" aria-label="To date" />
+          <input type="month" id="wdig-date-to" class="date-input" aria-label="To month" />
           <button class="btn btn-sm btn-primary" id="wdig-apply-btn">Apply</button>
         </div>
 
@@ -1060,9 +1060,14 @@
               </label>
               <span class="unpaid-filter-label" id="wdig-unpaid-label">Unpaid</span>
             </div>
-            <button class="icon-btn" id="wdig-sort-btn" aria-label="Sort by date" title="Newest first">
-              <span class="material-symbols-rounded" id="wdig-sort-icon">arrow_downward</span>
-            </button>
+            <div class="icon-btn-group">
+              <button class="icon-btn" id="wdig-sort-field-btn" aria-label="Sort field" title="Sort by date">
+                <span class="material-symbols-rounded" id="wdig-sort-field-icon">calendar_today</span>
+              </button>
+              <button class="icon-btn" id="wdig-sort-btn" aria-label="Sort direction" title="Newest first">
+                <span class="material-symbols-rounded" id="wdig-sort-icon">arrow_downward</span>
+              </button>
+            </div>
             <button class="icon-btn" id="wdig-view-toggle" aria-label="Toggle monthly summary" title="Monthly summary">
               <span class="material-symbols-rounded" id="wdig-view-icon">calendar_month</span>
             </button>
@@ -1180,12 +1185,21 @@
         </div>
         <div class="form-row-2">
           <div class="form-group">
-            <label class="form-label" for="exp-cat-search">Category <span class="req" aria-hidden="true">*</span></label>
+            <label class="form-label" for="exp-cat-btn">Category <span class="req" aria-hidden="true">*</span></label>
             <div class="cat-search-wrap">
-              <span class="material-symbols-rounded cat-search-icon" id="exp-cat-icon" aria-hidden="true">category</span>
-              <input type="text" id="exp-cat-search" class="text-input cat-search-input" placeholder="Search category…" autocomplete="off" />
+              <button type="button" class="cat-select-btn" id="exp-cat-btn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="material-symbols-rounded cat-select-icon" id="exp-cat-icon">category</span>
+                <span class="cat-select-label" id="exp-cat-label">Select category…</span>
+                <span class="material-symbols-rounded cat-select-arrow">expand_more</span>
+              </button>
               <input type="hidden" id="exp-category" />
-              <div class="cat-search-dropdown hidden" id="cat-search-dropdown"></div>
+              <div class="cat-search-dropdown hidden" id="cat-search-dropdown">
+                <div class="cat-search-box-wrap">
+                  <span class="material-symbols-rounded cat-search-box-icon">search</span>
+                  <input type="text" id="exp-cat-search" class="cat-search-box-input" placeholder="Search category…" autocomplete="off" />
+                </div>
+                <div id="cat-search-options-list"></div>
+              </div>
             </div>
           </div>
           <div class="form-group">

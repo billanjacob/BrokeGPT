@@ -610,24 +610,43 @@ function renderCategoryChips() {
     if (btnLabel) btnLabel.textContent = activeCatFilter === 'all' ? 'All Categories' : activeCatFilter;
     if (btnIcon) btnIcon.textContent = activeCatFilter === 'all' ? 'apps' : (activeMeta?.icon || 'category');
 
-    menu.innerHTML = cats.map(cat => {
-      const meta = cat === 'all' ? null : getCatMeta(cat);
-      const icon = cat === 'all' ? 'apps' : (meta?.icon || 'category');
-      const isActive = activeCatFilter === cat;
-      return `<button class="cat-filter-option${isActive ? ' active' : ''}" data-cat="${escapeHtml(cat)}">
-        <span class="material-symbols-rounded">${icon}</span>
-        ${cat === 'all' ? 'All Categories' : escapeHtml(cat)}
-      </button>`;
-    }).join('');
-
-    menu.querySelectorAll('.cat-filter-option').forEach(opt => {
-      opt.addEventListener('click', () => {
-        activeCatFilter = opt.dataset.cat;
-        dropdown.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
-        renderExpenses();
+    function buildFilterOptions(query) {
+      const filtered = query
+        ? cats.filter(c => c === 'all' || c.toLowerCase().includes(query.toLowerCase()))
+        : cats;
+      const listEl = menu.querySelector('.cat-filter-options-list');
+      if (!listEl) return;
+      listEl.innerHTML = filtered.map(cat => {
+        const meta = cat === 'all' ? null : getCatMeta(cat);
+        const icon = cat === 'all' ? 'apps' : (meta?.icon || 'category');
+        const isActive = activeCatFilter === cat;
+        return `<button class="cat-filter-option${isActive ? ' active' : ''}" data-cat="${escapeHtml(cat)}">
+          <span class="material-symbols-rounded">${icon}</span>
+          ${cat === 'all' ? 'All Categories' : escapeHtml(cat)}
+        </button>`;
+      }).join('');
+      listEl.querySelectorAll('.cat-filter-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          activeCatFilter = opt.dataset.cat;
+          dropdown.classList.remove('open');
+          btn.setAttribute('aria-expanded', 'false');
+          renderExpenses();
+        });
       });
-    });
+    }
+
+    menu.innerHTML = `
+      <div class="cat-filter-search-wrap">
+        <input type="text" class="cat-filter-search-input" placeholder="Search…" autocomplete="off" />
+      </div>
+      <div class="cat-filter-options-list"></div>`;
+    buildFilterOptions('');
+
+    const searchEl = menu.querySelector('.cat-filter-search-input');
+    if (searchEl) {
+      searchEl.addEventListener('input', () => buildFilterOptions(searchEl.value));
+      searchEl.addEventListener('click', e => e.stopPropagation());
+    }
 
     if (!dropdown._listenerAttached) {
       dropdown._listenerAttached = true;
@@ -635,6 +654,7 @@ function renderCategoryChips() {
         e.stopPropagation();
         const isOpen = dropdown.classList.toggle('open');
         btn.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) setTimeout(() => { const s = menu.querySelector('.cat-filter-search-input'); if (s) s.focus(); }, 50);
       });
       document.addEventListener('click', () => {
         dropdown.classList.remove('open');
@@ -673,7 +693,8 @@ function renderAnalytics() {
     : 1;
   document.getElementById('an-avg').textContent =
     formatCurrency(daysElapsed > 0 ? stats.totalSpent / daysElapsed : 0);
-  const largest = exps.length > 0 ? Math.max(...exps.map(e => e.amount)) : 0;
+  const nonLoanExps = exps.filter(e => !e.name.toLowerCase().includes('loan') && !e.category.toLowerCase().includes('loan'));
+  const largest = nonLoanExps.length > 0 ? Math.max(...nonLoanExps.map(e => e.amount)) : 0;
   document.getElementById('an-largest').textContent = formatCurrency(largest);
   const pct = stats.salary > 0 ? Math.round((stats.totalSpent / stats.salary) * 100) : 0;
   document.getElementById('an-pct').textContent = `${pct}%`;
@@ -1804,8 +1825,13 @@ function renderSearchView() {
     effectiveFrom = `${now.getFullYear()}-01-01`;
     effectiveTo = today;
   } else if (wdigPreset === 'custom') {
-    effectiveFrom = wdigDateFrom;
-    effectiveTo = wdigDateTo;
+    // wdigDateFrom/To are YYYY-MM month strings — convert to date bounds
+    if (wdigDateFrom) effectiveFrom = wdigDateFrom + '-01';
+    if (wdigDateTo) {
+      const [y, m] = wdigDateTo.split('-').map(Number);
+      const lastDay = new Date(y, m, 0).getDate();
+      effectiveTo = `${wdigDateTo}-${String(lastDay).padStart(2, '0')}`;
+    }
   }
 
   // Gather all expenses across all months
@@ -1846,19 +1872,32 @@ function renderSearchView() {
     wdigUnpaidLabel.style.fontWeight = wdigUnpaidOnly ? '600' : '';
   }
 
-  // Sort by date
+  // Sort by date or amount
   expenses.sort((a, b) => {
-    const cmp = wdigSortDir === 'desc'
+    if (wdigSortField === 'amount') {
+      return wdigSortDir === 'desc' ? b.amount - a.amount : a.amount - b.amount;
+    }
+    return wdigSortDir === 'desc'
       ? b.date.localeCompare(a.date) || (b.timestamp || 0) - (a.timestamp || 0)
       : a.date.localeCompare(b.date) || (a.timestamp || 0) - (b.timestamp || 0);
-    return cmp;
   });
 
-  // Sync sort button
+  // Sync sort buttons
   const wdigSortBtn = document.getElementById('wdig-sort-btn');
   const wdigSortIcon = document.getElementById('wdig-sort-icon');
+  const wdigSortFieldBtn = document.getElementById('wdig-sort-field-btn');
+  const wdigSortFieldIcon = document.getElementById('wdig-sort-field-icon');
   if (wdigSortIcon) wdigSortIcon.textContent = wdigSortDir === 'desc' ? 'arrow_downward' : 'arrow_upward';
-  if (wdigSortBtn) wdigSortBtn.title = wdigSortDir === 'desc' ? 'Newest first' : 'Oldest first';
+  if (wdigSortBtn) {
+    wdigSortBtn.title = wdigSortField === 'amount'
+      ? (wdigSortDir === 'desc' ? 'Highest first' : 'Lowest first')
+      : (wdigSortDir === 'desc' ? 'Newest first' : 'Oldest first');
+  }
+  if (wdigSortFieldIcon) wdigSortFieldIcon.textContent = wdigSortField === 'amount' ? 'payments' : 'calendar_today';
+  if (wdigSortFieldBtn) {
+    wdigSortFieldBtn.title = wdigSortField === 'amount' ? 'Sort by date' : 'Sort by amount';
+    wdigSortFieldBtn.style.color = wdigSortField === 'amount' ? 'var(--color-primary)' : '';
+  }
 
   // Render category filter
   renderWdigCategoryFilter();

@@ -32,5 +32,6 @@ let wdigDateTo = null;
 let wdigCategory = 'all';
 let wdigQuery = '';
 let wdigViewMode = 'detail'; // 'detail' | 'monthly'
-let wdigSortDir = 'desc'; // 'desc' = newest first, 'asc' = oldest first
+let wdigSortDir = 'desc'; // 'desc' = newest/highest first, 'asc' = oldest/lowest first
+let wdigSortField = 'date'; // 'date' | 'amount'
 let wdigUnpaidOnly = false;
